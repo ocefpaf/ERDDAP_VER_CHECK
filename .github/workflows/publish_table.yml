@@ -10,12 +10,13 @@ on:
 permissions: {}
 
 jobs:
-
   build:
+    if: github.repository == 'ocefpaf/ERDDAP_VER_CHECK'
     name: Check ERDDAP servers versions
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: write
 
     steps:
       - name: Checkout code
@@ -27,10 +28,20 @@ jobs:
       - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e  # v0.11.3
       - run: pixi run erddap_ver_check
 
-      - name: Publish Table
-        if: github.ref == 'refs/heads/main'
-        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453  # v4.1.0
+      - name: Check for changes
+        id: check_changes
+        run: |
+          git diff --quiet origin/main -- "docs/index.html" || echo "changed=true" >> $GITHUB_OUTPUT
+
+
+      - name: Create PR if file changed
+        if: steps.check_changes.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1  #v8.1.3
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: html/
-          keep_files: true
+          token: ${{ secrets.GITHUB_TOKEN }}
+          title: "Update ERDDAP servers version list"
+          commit-message: "Update ERDDAP servers version list"
+          branch: "erddap_ver_check-v${{ steps.extract_version.outputs.version }}"
+          body: "This PR updates the ERDDAP server versions list."
+          delete-branch: true
+          labels: Bot

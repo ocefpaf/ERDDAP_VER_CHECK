@@ -1,3 +1,11 @@
-# Cron job checking the deployed version of some ERDDAP servers out in the wild
-
-This repo runs every Monday and creates a table of the ERDDAP versions found out in the wild.
+|                 |   count |
+|:----------------|--------:|
+| status_code=404 |       4 |
+| status_code=403 |       6 |
+| None            |      36 |
+| 2.31.3          |       4 |
+| 2.31.1          |       8 |
+| 2.31.0          |       2 |
+| 2.30.0-alpha    |       1 |
+| 2.30.0          |       4 |
+| 2.29.0-alpha    |       1 |
